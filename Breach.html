@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BREACH — Covert Espionage | Chips.gg Originals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#040711',
+              panel: '#081022',
+              border: '#17284a',
+              blue: '#00e5ff',
+              purple: '#c084fc',
+              red: '#ff2a55',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base cybersecurity styling & zero-scroll mobile support */
+    :root {
+      --bg-void: #040711;
+      --neon-blue: #00e5ff;
+      --neon-purple: #c084fc;
+      --neon-red: #ff2a55;
+    }
+
+    html, body {
+      background-color: var(--bg-void);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle CRT scanline overlay */
+    .scanlines::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 229, 255, 0.025) 3px,
+        rgba(0, 0, 0, 0.14) 4px
+      );
+      z-index: 20;
+    }
+
+    /* Screen distortion on security trap */
+    @keyframes breachDistort {
+      0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg) contrast(1.1); }
+      15% { transform: translate(-8px, 4px) skewX(-3deg); filter: hue-rotate(-25deg) contrast(1.8); }
+      30% { transform: translate(9px, -5px) skewX(4deg); filter: hue-rotate(15deg) contrast(2.1); }
+      45% { transform: translate(-6px, -3px) skewX(-2deg); filter: contrast(1.6); }
+      65% { transform: translate(5px, 3px) skewX(1.5deg); filter: contrast(1.3); }
+      100% { transform: translate(0, 0) skewX(0deg); filter: contrast(1); }
+    }
+
+    .breach-distort {
+      animation: breachDistort 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Pulse ring for active firewall warning */
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: inset 0 0 0px rgba(255, 42, 85, 0); }
+      50% { box-shadow: inset 0 0 70px rgba(255, 42, 85, 0.38); }
+    }
+    .danger-vignette {
+      animation: dangerPulse 1.1s ease-in-out infinite;
+    }
+
+    /* Cyber button tactile glow */
+    .cyber-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 120ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    .cyber-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* Floating toast animation */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+      15% { opacity: 1; transform: translateY(0px) scale(1); }
+      85% { opacity: 1; transform: translateY(-4px) scale(1); }
+      100% { opacity: 0; transform: translateY(-14px) scale(0.96); }
+    }
+    .toast-anim {
+      animation: toastPop 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom scrollbar for terminal log */
+    .cyber-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .cyber-scroll::-webkit-scrollbar-track {
+      background: rgba(8, 16, 34, 0.5);
+    }
+    .cyber-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 229, 255, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* Prevent accidental text selection while swiping arena */
+    .arena-surface {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden bg-cyber-bg text-slate-100 flex flex-col">
+
+  <!-- Top Header Bar -->
+  <header class="w-full border-b border-cyber-border/80 bg-cyber-panel/85 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_18px_rgba(0,229,255,0.2)]">
+          <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V6l-8-4z" />
+            <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-extrabold tracking-[0.2em] text-base sm:text-lg text-white">BREACH</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">Chips.gg</span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono hidden sm:block">COVERT ESPIONAGE PROTOCOL // DEMO ENGINE</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Balance, Cover Mode, Audio, Reset -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="coverAssistBtn" type="button" title="Visual-only disguise tell toggle (no RNG changes)"
+          class="cyber-btn px-2.5 py-1.5 rounded-lg bg-[#081329] border border-cyan-500/40 text-[11px] font-mono text-cyan-300 hover:border-cyan-300">
+          Cover: TELL ASSIST
+        </button>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#050b18] border border-cyber-border">
+          <span class="text-[10px] uppercase tracking-wider font-mono text-slate-400">BAL</span>
+          <span id="balanceDisplay" class="font-mono font-bold text-sm sm:text-base text-cyan-300">$1,000.00</span>
+        </div>
+
+        <button id="audioToggleBtn" type="button" title="Toggle Cyber Audio"
+          class="cyber-btn p-2 rounded-lg bg-[#081329] border border-cyber-border hover:border-cyan-400/50 text-slate-300 hover:text-cyan-300"
+          aria-label="Toggle Sound">
+          <svg id="audioOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 010 7.07" />
+            <path d="M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="audioOffIcon" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+
+        <button id="resetBalanceBtn" type="button"
+          class="cyber-btn px-2.5 py-1.5 rounded-lg bg-[#081329] border border-cyber-border hover:border-purple-400/50 text-[11px] font-mono text-slate-300 hover:text-purple-300">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left Sidebar: Bet Controls & Telemetry (4 cols on desktop) -->
+    <section class="lg:col-span-4 order-2 lg:order-1 flex flex-col gap-3 sm:gap-4">
+      <!-- Wager & Action Card -->
+      <div class="rounded-2xl bg-cyber-panel/90 border border-cyber-border p-4 shadow-[0_0_40px_rgba(0,0,0,0.45)]">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono uppercase tracking-widest text-slate-400">Wager Allocation</span>
+          <span id="roundStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-cyan-500/30">STANDBY</span>
+        </div>
+
+        <!-- Bet Input -->
+        <div class="relative mb-2.5">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-slate-400 text-sm">$</span>
+          <input id="betInput" type="number" min="0.1" step="0.1" value="10.00"
+            class="w-full pl-8 pr-4 py-3 rounded-xl bg-[#050b18] border border-cyber-border focus:border-cyan-400 focus:outline-none font-mono font-bold text-white text-base transition" />
+        </div>
+
+        <!-- Quick Bet Modifiers -->
+        <div class="grid grid-cols-4 gap-2 mb-4">
+          <button id="halfBetBtn" type="button" class="cyber-btn py-2 rounded-lg bg-[#0a162e] border border-cyber-border hover:border-cyan-400/50 font-mono text-xs font-semibold text-slate-200">1/2x</button>
+          <button id="doubleBetBtn" type="button" class="cyber-btn py-2 rounded-lg bg-[#0a162e] border border-cyber-border hover:border-cyan-400/50 font-mono text-xs font-semibold text-slate-200">2x</button>
+          <button id="minBetBtn" type="button" class="cyber-btn py-2 rounded-lg bg-[#0a162e] border border-cyber-border hover:border-cyan-400/50 font-mono text-xs font-semibold text-slate-300">MIN</button>
+          <button id="maxBetBtn" type="button" class="cyber-btn py-2 rounded-lg bg-[#0a162e] border border-cyber-border hover:border-cyan-400/50 font-mono text-xs font-semibold text-slate-300">MAX</button>
+        </div>
+
+        <!-- Primary Play / Cashout Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+          <button id="playBtn" type="button"
+            class="cyber-btn w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-mono font-extrabold tracking-wider text-sm uppercase shadow-[0_0_25px_rgba(0,229,255,0.35)] disabled:opacity-40 disabled:cursor-not-allowed">
+            Play / Breach
+          </button>
+
+          <button id="cashoutBtn" type="button" disabled
+            class="cyber-btn w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-600 hover:from-purple-400 hover:to-fuchsia-500 text-white font-mono font-extrabold tracking-wider text-sm uppercase shadow-[0_0_25px_rgba(192,132,252,0.35)] disabled:opacity-35 disabled:cursor-not-allowed disabled:shadow-none">
+            Cashout <span id="cashoutAmountLabel" class="ml-1">$0.00</span>
+          </button>
+        </div>
+
+        <!-- Inline Feedback Message (no alert()) -->
+        <div id="inlineAlert" class="mt-3 hidden rounded-lg px-3 py-2 text-xs font-mono border"></div>
+      </div>
+
+      <!-- Node Legend -->
+      <div class="rounded-2xl bg-cyber-panel/80 border border-cyber-border p-4">
+        <div class="text-xs font-mono uppercase tracking-widest text-slate-400 mb-3">Field Signatures (In Disguise)</div>
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#050c1b] border border-cyan-500/20">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-sm bg-cyan-400 shadow-[0_0_10px_#00e5ff]"></span>
+              <span class="font-mono font-semibold text-cyan-300">DEAD DROP / TAP</span>
+            </div>
+            <span class="font-mono text-slate-400">Clean // +Mult</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#050c1b] border border-purple-500/20">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rotate-45 rounded-[2px] bg-purple-400 shadow-[0_0_10px_#c084fc]"></span>
+              <span class="font-mono font-semibold text-purple-300">CIPHER BRIEFCASE</span>
+            </div>
+            <span class="font-mono text-slate-400">Vault // ++Mult</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#050c1b] border border-rose-500/25">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_#ff2a55]"></span>
+              <span class="font-mono font-semibold text-rose-300">VIRUS / FIREWALL</span>
+            </div>
+            <span class="font-mono text-rose-300">Visible // Burn</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#050c1b] border border-rose-500/25">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-cyan-400 ring-2 ring-rose-500/80 shadow-[0_0_10px_#ff2a55]"></span>
+              <span class="font-mono font-semibold text-rose-300">MOLE (STILL)</span>
+            </div>
+            <span class="font-mono text-rose-300">Forged Cover // Burn</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Terminal Log -->
+      <div class="rounded-2xl bg-cyber-panel/80 border border-cyber-border p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-mono uppercase tracking-widest text-slate-400">Field Dispatch</span>
+          <span class="text-[10px] font-mono text-cyan-400/80">LIVE</span>
+        </div>
+        <div id="syslogContainer" class="cyber-scroll h-28 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-300 pr-1">
+          <div class="text-cyan-400/80">[INIT] BREACH undercover dossier loaded.</div>
+          <div class="text-slate-500">[INFO] Moles wear forged blue/purple covers. Watch for micro-jitter &amp; bad checksums.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Arena: HUD + Interactive Hacking Canvas (8 cols on desktop) -->
+    <section class="lg:col-span-8 order-1 lg:order-2 flex flex-col gap-3">
+      <!-- Top Telemetry HUD -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="rounded-xl bg-cyber-panel/90 border border-cyan-500/30 px-3.5 py-2.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/80">Multiplier</div>
+          <div id="multiplierDisplay" class="font-mono font-extrabold text-2xl sm:text-3xl text-white tracking-tight">1.00x</div>
+        </div>
+        <div class="rounded-xl bg-cyber-panel/90 border border-cyber-border px-3.5 py-2.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Potential Payout</div>
+          <div id="payoutDisplay" class="font-mono font-bold text-xl sm:text-2xl text-purple-300">$0.00</div>
+        </div>
+        <div class="rounded-xl bg-cyber-panel/90 border border-cyber-border px-3.5 py-2.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Active Wager</div>
+          <div id="wagerDisplay" class="font-mono font-bold text-xl sm:text-2xl text-slate-200">$0.00</div>
+        </div>
+        <div class="rounded-xl bg-cyber-panel/90 border border-cyber-border px-3.5 py-2.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Systems Accessed</div>
+          <div id="systemsDisplay" class="font-mono font-bold text-xl sm:text-2xl text-cyan-300">0</div>
+        </div>
+      </div>
+
+      <!-- Hacking Arena Container -->
+      <div id="arenaWrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/10] min-h-[340px] rounded-2xl overflow-hidden border border-cyber-border bg-[#03060f] shadow-[0_0_60px_rgba(0,0,0,0.65)] scanlines arena-surface">
+        <!-- Background Matrix/Network Canvas -->
+        <canvas id="bgCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+        <!-- Foreground Interactive Node & Swipe Trail Canvas -->
+        <canvas id="gameCanvas" class="absolute inset-0 w-full h-full block cursor-crosshair"></canvas>
+
+        <!-- Depth / Threat Bar -->
+        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none gap-3">
+          <div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#050c1b]/85 border border-cyber-border/80 backdrop-blur-sm">
+            <span class="text-[10px] font-mono uppercase text-slate-400">Layer</span>
+            <span id="layerDisplay" class="text-xs font-mono font-bold text-cyan-300">01</span>
+          </div>
+          <div class="flex-1 max-w-[220px] h-2 rounded-full bg-slate-900/90 border border-slate-700/70 overflow-hidden">
+            <div id="threatBar" class="h-full w-[15%] bg-gradient-to-r from-cyan-400 via-purple-500 to-rose-500 transition-all duration-300"></div>
+          </div>
+          <div class="px-2.5 py-1 rounded-md bg-[#050c1b]/85 border border-cyber-border/80 backdrop-blur-sm">
+            <span id="roundStateText" class="text-[10px] font-mono uppercase tracking-wider text-slate-300">READY</span>
+          </div>
+        </div>
+
+        <!-- Floating Notification Layer -->
+        <div id="toastLayer" class="absolute inset-0 pointer-events-none z-20 flex items-center justify-center"></div>
+
+        <!-- Idle / Ready Overlay -->
+        <div id="idleOverlay" class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#040814]/70 backdrop-blur-[2px] p-6 text-center">
+          <div class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-mono text-xs uppercase tracking-widest mb-3">
+            Network Perimeter Ready
+          </div>
+          <h1 class="font-mono font-extrabold text-3xl sm:text-5xl tracking-[0.18em] text-white mb-2">BREACH</h1>
+          <p class="max-w-md text-xs sm:text-sm text-slate-300 mb-5">
+            Swipe across <span class="text-cyan-300 font-semibold">Dead Drops</span> and <span class="text-purple-300 font-semibold">Cipher Briefcases</span>. Waves pack <span class="text-rose-300 font-semibold">4–5 bad nodes</span>: visible red traps plus <span class="text-rose-300 font-semibold">2 motionless moles</span> in forged covers.
+          </p>
+          <button id="overlayPlayBtn" type="button"
+            class="cyber-btn px-7 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono font-extrabold text-sm tracking-wider uppercase shadow-[0_0_30px_rgba(0,229,255,0.45)]">
+            Initiate Breach
+          </button>
+        </div>
+
+        <!-- Cashout Extraction Overlay -->
+        <div id="cashoutOverlay" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#03131d]/82 backdrop-blur-sm p-6 text-center">
+          <div class="text-xs font-mono uppercase tracking-[0.25em] text-cyan-300 mb-2">Extraction Complete</div>
+          <h2 class="font-mono font-extrabold text-3xl sm:text-4xl text-white tracking-wider mb-3">DATA EXTRACTED</h2>
+          <div class="flex items-center gap-6 mb-5 font-mono">
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase">Final Mult</div>
+              <div id="extractMult" class="text-2xl font-bold text-purple-300">1.00x</div>
+            </div>
+            <div class="h-8 w-px bg-cyan-500/30"></div>
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase">Payout</div>
+              <div id="extractPayout" class="text-2xl font-bold text-cyan-300">$0.00</div>
+            </div>
+          </div>
+          <button id="againAfterCashoutBtn" type="button"
+            class="cyber-btn px-6 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono font-bold text-sm uppercase">
+            Next Infiltration
+          </button>
+        </div>
+
+        <!-- Security Trap Lockdown Overlay -->
+        <div id="lockdownOverlay" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#1c040b]/86 backdrop-blur-sm p-6 text-center">
+          <div class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/60 text-rose-300 font-mono text-xs uppercase tracking-[0.2em] mb-2">
+            HONEYPOT TRIGGERED
+          </div>
+          <h2 class="font-mono font-extrabold text-3xl sm:text-4xl text-rose-400 tracking-wider mb-1">MOLE COMPROMISED</h2>
+          <p class="font-mono text-xs sm:text-sm text-rose-200/90 tracking-[0.22em] uppercase mb-4">AGENT BURNED</p>
+          <div class="text-xs font-mono text-slate-300 mb-5">
+            Lost Wager: <span id="lostWagerText" class="text-rose-400 font-bold">$0.00</span>
+          </div>
+          <button id="retryAfterLossBtn" type="button"
+            class="cyber-btn px-6 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-mono font-bold text-sm uppercase shadow-[0_0_25px_rgba(255,42,85,0.45)]">
+            Reconnect &amp; Retry
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * BREACH – CYBER HACKER
+     * Modular architecture wrapping an unchanged VOLTAGE-style core engine:
+     *  - CyberAudio: Web Audio API procedural cybersecurity sound identity
+     *  - Particles: Data streams, hex lock bursts, firewall shockwaves
+     *  - Engine: RNG, bets, multiplier math, wave/difficulty progression, swipe & collision state
+     *  - Renderer: Background matrix/network canvas + foreground hacking arena & cursor beam
+     *  - UIController: HUD bindings, overlays, syslog, responsive resize
+     */
+
+    // =========================================================================
+    // 1. CYBER AUDIO (Web Audio API — Zero electrical/lightning arcs)
+    // =========================================================================
+    class CyberAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.ambientGain = null;
+        this.ambientStarted = false;
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          if (!this.ambientStarted) {
+            this.startAmbient();
+          }
+          return this.ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      startAmbient() {
+        if (!this.ctx || this.ambientStarted) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.value = 54;
+          filter.type = 'lowpass';
+          filter.frequency.value = 150;
+          gain.gain.value = 0.014;
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          this.ambientGain = gain;
+          this.ambientStarted = true;
+        } catch (_) {}
+      }
+
+      setEnabled(flag) {
+        this.enabled = flag;
+        if (this.ambientGain && this.ctx) {
+          this.ambientGain.gain.setTargetAtTime(flag ? 0.014 : 0.0, this.ctx.currentTime, 0.05);
+        }
+      }
+
+      playTone(freq, endFreq, duration, type = 'sine', volume = 0.08) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playBreachStart() {
+        this.playTone(320, 760, 0.16, 'triangle', 0.07);
+        setTimeout(() => this.playTone(540, 980, 0.14, 'sine', 0.05), 75);
+      }
+
+      playTerminalAccess(combo = 1) {
+        const base = 620 + Math.min(combo * 35, 360);
+        this.playTone(base, base * 1.25, 0.09, 'sine', 0.075);
+        setTimeout(() => this.playTone(base * 1.5, base * 1.5, 0.06, 'triangle', 0.045), 45);
+      }
+
+      playVaultDecrypt() {
+        this.playTone(440, 660, 0.11, 'triangle', 0.08);
+        setTimeout(() => this.playTone(660, 990, 0.13, 'sine', 0.08), 65);
+        setTimeout(() => this.playTone(990, 1320, 0.16, 'sine', 0.07), 130);
+      }
+
+      playCashout() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, n * 1.02, 0.18, 'triangle', 0.07), idx * 65);
+        });
+      }
+
+      playCoverFlicker() {
+        // Subtle espionage relay tick when an undercover mole's cover glitches
+        this.playTone(1180, 920, 0.045, 'square', 0.025);
+      }
+
+      playLockdownAlarm() {
+        this.playTone(210, 95, 0.28, 'sawtooth', 0.11);
+        setTimeout(() => this.playTone(155, 62, 0.38, 'sawtooth', 0.11), 160);
+      }
+    }
+
+    // =========================================================================
+    // 2. PARTICLES (Data fragments, hex bursts, firewall rings)
+    // =========================================================================
+    class Particles {
+      constructor() {
+        this.items = [];
+        this.rings = [];
+      }
+
+      clear() {
+        this.items = [];
+        this.rings = [];
+      }
+
+      spawnBurst(x, y, color, count = 20, speedScale = 1) {
+        const glyphs = ['0', '1', 'A', 'F', 'X', '7', 'E'];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = (1.5 + Math.random() * 4.2) * speedScale;
+          this.items.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.022 + Math.random() * 0.025,
+            size: 2 + Math.random() * 3.5,
+            color,
+            glyph: Math.random() > 0.55 ? glyphs[(Math.random() * glyphs.length) | 0] : null
+          });
+        }
+      }
+
+      spawnRing(x, y, color, maxRadius = 85) {
+        this.rings.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius,
+          color,
+          alpha: 0.9
+        });
+      }
+
+      update() {
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const p = this.items[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.95;
+          p.vy *= 0.95;
+          p.life -= p.decay;
+          if (p.life <= 0) this.items.splice(i, 1);
+        }
+        for (let i = this.rings.length - 1; i >= 0; i--) {
+          const r = this.rings[i];
+          r.radius += (r.maxRadius - r.radius) * 0.14;
+          r.alpha *= 0.91;
+          if (r.alpha < 0.03) this.rings.splice(i, 1);
+        }
+      }
+
+      draw(ctx) {
+        ctx.save();
+        for (const r of this.rings) {
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = r.color;
+          ctx.globalAlpha = Math.max(0, r.alpha);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        for (const p of this.items) {
+          ctx.globalAlpha = Math.max(0, p.life);
+          if (p.glyph) {
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.glyph, p.x, p.y);
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 3. ENGINE (Unchanged VOLTAGE-style RNG, bets, multiplier, swipe/collision)
+    // =========================================================================
+    const NODE_TYPES = {
+      TERMINAL: 'terminal', // Blue - Access Terminal
+      VAULT: 'vault',       // Purple - Encrypted Data Vault
+      TRAP: 'trap'          // Red - Security Trap
+    };
+
+    class Engine {
+      constructor(callbacks) {
+        this.callbacks = callbacks;
+        this.balance = 1000.0;
+        this.wager = 0;
+        this.multiplier = 1.0;
+        this.systemsAccessed = 0;
+        this.layer = 1;
+        this.state = 'IDLE'; // IDLE | ACTIVE | CASHOUT | LOCKDOWN
+        this.nodes = [];
+        this.trail = [];
+        this.pointerDown = false;
+        this.arenaWidth = 800;
+        this.arenaHeight = 500;
+        this.waveTimer = 0;
+      }
+
+      setArenaSize(w, h) {
+        const prevW = this.arenaWidth || w;
+        const prevH = this.arenaHeight || h;
+        this.arenaWidth = Math.max(280, w);
+        this.arenaHeight = Math.max(240, h);
+        // Rescale existing nodes proportionally on resize
+        for (const n of this.nodes) {
+          n.x = (n.x / prevW) * this.arenaWidth;
+          n.y = (n.y / prevH) * this.arenaHeight;
+        }
+      }
+
+      resetDemoBalance() {
+        if (this.state === 'ACTIVE') return;
+        this.balance = 1000.0;
+        this.callbacks.onStateChange();
+        this.callbacks.onLog('Demo balance reset to $1,000.00.', 'info');
+      }
+
+      // Preserved VOLTAGE-style multiplier formula
+      calculateNextMultiplier(type) {
+        const step = type === NODE_TYPES.VAULT ? 0.38 : 0.16;
+        const layerBonus = (this.layer - 1) * 0.02;
+        return Number((this.multiplier + step + layerBonus).toFixed(2));
+      }
+
+      // Preserved VOLTAGE-style RNG node distribution
+      rollNodeType() {
+        const r = Math.random();
+        const trapChance = Math.min(0.42, 0.20 + (this.layer - 1) * 0.035);
+        const vaultChance = 0.22;
+        if (r < trapChance) return NODE_TYPES.TRAP;
+        if (r < trapChance + vaultChance) return NODE_TYPES.VAULT;
+        return NODE_TYPES.TERMINAL;
+      }
+
+      startRound(betAmount) {
+        if (this.state === 'ACTIVE') return false;
+        const cleanBet = Number(betAmount);
+        if (!Number.isFinite(cleanBet) || cleanBet <= 0) {
+          this.callbacks.onAlert('Enter a valid positive wager.', 'error');
+          return false;
+        }
+        if (cleanBet > this.balance) {
+          this.callbacks.onAlert('Insufficient demo balance for this wager.', 'error');
+          return false;
+        }
+
+        this.balance = Number((this.balance - cleanBet).toFixed(2));
+        this.wager = cleanBet;
+        this.multiplier = 1.0;
+        this.systemsAccessed = 0;
+        this.layer = 1;
+        this.state = 'ACTIVE';
+        this.trail = [];
+        this.waveTimer = 0;
+
+        this.spawnWave(6);
+        this.callbacks.onRoundStart();
+        this.callbacks.onStateChange();
+        this.callbacks.onLog(`Breach initiated. Wager locked: $${this.wager.toFixed(2)}`, 'cyan');
+        return true;
+      }
+
+      spawnWave(count = 10) {
+        const targetCount = 10;
+        const padX = Math.max(46, this.arenaWidth * 0.09);
+        const padY = Math.max(58, this.arenaHeight * 0.16);
+        const usableW = Math.max(120, this.arenaWidth - padX * 2);
+        const usableH = Math.max(120, this.arenaHeight - padY * 2);
+
+        // 4-5 bad nodes per 10-node wave, with exactly 2 disguised stationary moles
+        const badCount = Math.min(5, Math.max(4, count === 10 ? (Math.random() < 0.5 ? 4 : 5) : (Math.random() < 0.5 ? 4 : 5)));
+        const moleCount = 2;
+        const visibleTrapCount = Math.max(2, badCount - moleCount);
+
+        const waveTypes = [];
+        for (let i = 0; i < moleCount; i++) waveTypes.push({ type: NODE_TYPES.TRAP, isMole: true });
+        for (let i = 0; i < visibleTrapCount; i++) waveTypes.push({ type: NODE_TYPES.TRAP, isMole: false });
+        while (waveTypes.length < targetCount) {
+          const safeType = Math.random() < 0.36 ? NODE_TYPES.VAULT : NODE_TYPES.TERMINAL;
+          waveTypes.push({ type: safeType, isMole: false });
+        }
+        // Shuffle wave composition
+        for (let i = waveTypes.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [waveTypes[i], waveTypes[j]] = [waveTypes[j], waveTypes[i]];
+        }
+
+        const nextNodes = [];
+        let attempts = 0;
+        while (nextNodes.length < targetCount && attempts < 220) {
+          attempts++;
+          const x = padX + Math.random() * usableW;
+          const y = padY + Math.random() * usableH;
+          const minDist = Math.min(this.arenaWidth, this.arenaHeight) * 0.125;
+          const tooClose = nextNodes.some(n => Math.hypot(n.x - x, n.y - y) < minDist);
+          if (tooClose) continue;
+
+          const spec = waveTypes[nextNodes.length];
+          const type = spec.type;
+          const isMole = spec.isMole;
+          const speed = isMole ? 0 : (0.35 + this.layer * 0.06);
+
+          nextNodes.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            type,
+            isMole,
+            // Moles wear forged blue/purple covers; visible red traps stay exposed
+            coverType: isMole
+              ? (Math.random() < 0.58 ? NODE_TYPES.TERMINAL : NODE_TYPES.VAULT)
+              : type,
+            badChecksum: isMole,
+            unmasked: !isMole,
+            exposeTimer: 0,
+            x,
+            y,
+            radius: Math.max(22, Math.min(34, this.arenaWidth * 0.038)),
+            phase: Math.random() * Math.PI * 2,
+            swiped: false,
+            vx: isMole ? 0 : (Math.random() - 0.5) * speed * 2,
+            vy: isMole ? 0 : (Math.random() - 0.5) * speed * 2,
+            hexCode: type === NODE_TYPES.TRAP
+              ? 'ERR_' + Math.floor(Math.random() * 0x9f + 0x10).toString(16).toUpperCase()
+              : '0x' + Math.floor(Math.random() * 0xfff).toString(16).toUpperCase().padStart(3, '0')
+          });
+        }
+        this.nodes = nextNodes;
+      }
+
+      cashout() {
+        if (this.state !== 'ACTIVE') return;
+        const payout = Number((this.wager * this.multiplier).toFixed(2));
+        this.balance = Number((this.balance + payout).toFixed(2));
+        this.state = 'CASHOUT';
+        this.pointerDown = false;
+        this.trail = [];
+        this.callbacks.onCashout(this.multiplier, payout);
+        this.callbacks.onStateChange();
+        this.callbacks.onLog(`DATA EXTRACTED at ${this.multiplier.toFixed(2)}x (+$${payout.toFixed(2)}).`, 'purple');
+      }
+
+      triggerLockdown() {
+        if (this.state !== 'ACTIVE') return;
+        const lost = this.wager;
+        this.state = 'LOCKDOWN';
+        this.pointerDown = false;
+        this.trail = [];
+        this.callbacks.onLockdown(lost);
+        this.callbacks.onStateChange();
+        this.callbacks.onLog(`INTRUSION DETECTED! Firewall terminated session (-$${lost.toFixed(2)}).`, 'red');
+      }
+
+      // Pointer / Swipe mechanics
+      pointerStart(x, y) {
+        if (this.state !== 'ACTIVE') return;
+        this.pointerDown = true;
+        this.trail = [{ x, y, age: 1 }];
+        this.checkCollisions(x, y);
+      }
+
+      pointerMove(x, y) {
+        if (this.state !== 'ACTIVE' || !this.pointerDown) return;
+        const prev = this.trail[this.trail.length - 1];
+        this.trail.push({ x, y, age: 1 });
+        if (this.trail.length > 26) this.trail.shift();
+
+        if (prev) {
+          const dist = Math.hypot(x - prev.x, y - prev.y);
+          const steps = Math.max(1, Math.ceil(dist / 10));
+          for (let i = 1; i <= steps; i++) {
+            const ix = prev.x + ((x - prev.x) * i) / steps;
+            const iy = prev.y + ((y - prev.y) * i) / steps;
+            this.checkCollisions(ix, iy);
+            if (this.state !== 'ACTIVE') break;
+          }
+        } else {
+          this.checkCollisions(x, y);
+        }
+      }
+
+      pointerEnd() {
+        this.pointerDown = false;
+      }
+
+      checkCollisions(x, y) {
+        if (this.state !== 'ACTIVE') return;
+        for (const node of this.nodes) {
+          if (node.swiped) continue;
+          const d = Math.hypot(x - node.x, y - node.y);
+          if (d <= node.radius + 10) {
+            if (node.type === NODE_TYPES.TRAP && !node.unmasked) {
+              // Brief pre-strike unmasking window so the player sees the cover blow before lockdown
+              node.unmasked = true;
+              node.exposeTimer = 10;
+              this.callbacks.onNodeUnmask(node);
+              return;
+            }
+            node.swiped = true;
+
+            if (node.type === NODE_TYPES.TRAP) {
+              this.callbacks.onNodeHit(node);
+              this.triggerLockdown();
+              return;
+            }
+
+            this.systemsAccessed += 1;
+            this.multiplier = this.calculateNextMultiplier(node.type);
+            this.layer = 1 + Math.floor(this.systemsAccessed / 5);
+
+            this.callbacks.onNodeHit(node);
+            this.callbacks.onStateChange();
+
+            // Replenish wave when most safe nodes are accessed
+            const remainingSafe = this.nodes.filter(n => !n.swiped && n.type !== NODE_TYPES.TRAP).length;
+            if (remainingSafe === 0) {
+              this.spawnWave(10);
+              this.callbacks.onLog(`Shifted to Network Layer ${String(this.layer).padStart(2, '0')} (10-node grid).`, 'cyan');
+            }
+          }
+        }
+      }
+
+      update() {
+        // Decay swipe cursor beam
+        for (let i = this.trail.length - 1; i >= 0; i--) {
+          this.trail[i].age -= this.pointerDown ? 0.045 : 0.09;
+          if (this.trail[i].age <= 0) this.trail.splice(i, 1);
+        }
+
+        if (this.state !== 'ACTIVE') return;
+
+        // Gentle orbital drift for nodes (intensifies slightly with depth)
+        const padX = Math.max(40, this.arenaWidth * 0.08);
+        const padY = Math.max(54, this.arenaHeight * 0.15);
+        for (const node of this.nodes) {
+          node.phase += 0.035;
+          if (node.exposeTimer > 0) {
+            node.exposeTimer--;
+            if (node.exposeTimer === 0 && this.state === 'ACTIVE') {
+              node.swiped = true;
+              this.callbacks.onNodeHit(node);
+              this.triggerLockdown();
+              return;
+            }
+          }
+          node.x += node.vx;
+          node.y += node.vy;
+          if (node.x < padX || node.x > this.arenaWidth - padX) node.vx *= -1;
+          if (node.y < padY || node.y > this.arenaHeight - padY) node.vy *= -1;
+        }
+
+        // Periodic wave rotation so rounds never feel static
+        this.waveTimer++;
+        if (this.waveTimer > 420) {
+          this.waveTimer = 0;
+          this.spawnWave(10);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDERER (Cascading hex streams, server racks, nodes, cursor beam)
+    // =========================================================================
+    class Renderer {
+      constructor(bgCanvas, gameCanvas, engine, particles) {
+        this.bgCanvas = bgCanvas;
+        this.bgCtx = bgCanvas.getContext('2d');
+        this.gameCanvas = gameCanvas;
+        this.gameCtx = gameCanvas.getContext('2d');
+        this.engine = engine;
+        this.particles = particles;
+
+        this.width = 800;
+        this.height = 500;
+        this.columns = [];
+        this.tick = 0;
+        this.coverTellAssist = true;
+      }
+
+      resize(width, height) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = width;
+        this.height = height;
+
+        for (const canvas of [this.bgCanvas, this.gameCanvas]) {
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        // Rebuild cascading hex columns
+        const colWidth = 26;
+        const count = Math.max(10, Math.floor(width / colWidth));
+        const chars = '0123456789ABCDEF';
+        this.columns = Array.from({ length: count }, (_, i) => ({
+          x: i * colWidth + 8,
+          y: Math.random() * height,
+          speed: 0.7 + Math.random() * 1.9,
+          char: chars[(Math.random() * chars.length) | 0],
+          alpha: 0.08 + Math.random() * 0.22
+        }));
+      }
+
+      drawBackground() {
+        const ctx = this.bgCtx;
+        const w = this.width;
+        const h = this.height;
+        const depthIntensity = Math.min(1, (this.engine.layer - 1) / 8);
+        const danger = this.engine.state === 'LOCKDOWN' ? 1 : Math.min(1, (this.engine.multiplier - 1) / 6) * 0.45;
+
+        // Deep navy/black gradient
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        grad.addColorStop(0, '#09152c');
+        grad.addColorStop(0.6, '#050b18');
+        grad.addColorStop(1, '#02040a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Distant server rack silhouettes
+        ctx.save();
+        const rackCount = 7;
+        const rackW = w / (rackCount + 2);
+        for (let i = 0; i < rackCount; i++) {
+          const rx = rackW * (i + 1.4);
+          const rh = h * (0.36 + ((i * 19) % 24) * 0.01);
+          const ry = h - rh;
+          ctx.fillStyle = 'rgba(10, 22, 46, 0.45)';
+          ctx.fillRect(rx, ry, rackW * 0.62, rh);
+          // Subtle rack LEDs
+          for (let led = 0; led < 5; led++) {
+            const active = ((this.tick + i * 17 + led * 11) % 45) < 4;
+            if (active) {
+              ctx.fillStyle = danger > 0.35 && led === 0 ? 'rgba(255, 42, 85, 0.55)' : 'rgba(0, 229, 255, 0.35)';
+              ctx.fillRect(rx + 6, ry + 10 + led * 14, 4, 2);
+            }
+          }
+        }
+        ctx.restore();
+
+        // Digital grid infrastructure
+        ctx.save();
+        const gridSize = 44;
+        ctx.strokeStyle = `rgba(0, 229, 255, ${0.045 + depthIntensity * 0.05})`;
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= w; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= h; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Cascading hexadecimal streams
+        ctx.save();
+        ctx.font = '11px "JetBrains Mono", monospace';
+        const chars = '0123456789ABCDEF';
+        for (const col of this.columns) {
+          col.y += col.speed * (1 + depthIntensity * 0.85);
+          if (col.y > h + 20) {
+            col.y = -16;
+            col.char = chars[(Math.random() * chars.length) | 0];
+          }
+          ctx.fillStyle = danger > 0.3 && Math.random() < 0.14
+            ? `rgba(255, 42, 85, ${col.alpha * 1.4})`
+            : `rgba(0, 229, 255, ${col.alpha})`;
+          ctx.fillText(col.char, col.x, col.y);
+        }
+        ctx.restore();
+
+        // Animated network pathways connecting nodes
+        const nodes = this.engine.nodes;
+        if (nodes.length > 1) {
+          ctx.save();
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            const b = nodes[(i + 1) % nodes.length];
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = a.swiped && b.swiped
+              ? 'rgba(192, 132, 252, 0.45)'
+              : `rgba(0, 229, 255, ${0.11 + depthIntensity * 0.14})`;
+            ctx.lineWidth = a.swiped && b.swiped ? 2 : 1;
+            ctx.setLineDash([5, 6]);
+            ctx.lineDashOffset = -this.tick * (1.2 + depthIntensity);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Red warning edge pulse as danger rises
+        if (danger > 0.15 || this.engine.state === 'LOCKDOWN') {
+          const pulse = 0.5 + 0.5 * Math.sin(this.tick * 0.14);
+          const alpha = this.engine.state === 'LOCKDOWN' ? 0.25 + pulse * 0.2 : danger * pulse * 0.25;
+          const edge = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+          edge.addColorStop(0, 'rgba(255, 42, 85, 0)');
+          edge.addColorStop(1, `rgba(255, 42, 85, ${alpha})`);
+          ctx.fillStyle = edge;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      drawForeground() {
+        const ctx = this.gameCtx;
+        this.tick++;
+        ctx.clearRect(0, 0, this.width, this.height);
+
+        // Draw cybersecurity nodes
+        for (const node of this.engine.nodes) {
+          this.drawNode(ctx, node);
+        }
+
+        // Draw hacking cursor beam / swipe trail (zero lightning arcs)
+        const trail = this.engine.trail;
+        if (trail.length > 1) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const alpha = Math.max(0, p1.age) * 0.9;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = `rgba(0, 229, 255, ${alpha})`;
+            ctx.lineWidth = 3 + (i / trail.length) * 5;
+            ctx.shadowColor = '#00e5ff';
+            ctx.shadowBlur = 14;
+            ctx.stroke();
+          }
+          // Active hacking cursor reticle
+          const head = trail[trail.length - 1];
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(head.x - 9, head.y - 9, 18, 18);
+          ctx.restore();
+        }
+
+        // Draw particles & shockwaves
+        this.particles.draw(ctx);
+      }
+
+      drawNode(ctx, node) {
+        ctx.save();
+        ctx.translate(node.x, node.y);
+
+        if (node.swiped) {
+          ctx.globalAlpha = 0.25;
+          ctx.strokeStyle = '#64748b';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(0, 0, node.radius * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        const isTrap = node.type === NODE_TYPES.TRAP;
+        const isMole = Boolean(node.isMole);
+        const isRevealed = isTrap && (!isMole || node.unmasked);
+        const appearanceType = isRevealed ? NODE_TYPES.TRAP : (node.coverType || node.type);
+
+        // Stationary moles stay pinned with subtle espionage tells (no full-red aura until unmasked)
+        const flickerCycle = (this.tick + Math.floor(node.phase * 20)) % 96;
+        const coverGlitch = isMole && !isRevealed && flickerCycle < 7;
+        const jitterX = isMole && !isRevealed ? Math.sin(this.tick * 1.45 + node.phase) * (this.coverTellAssist ? 1.1 : 0.45) : 0;
+        const jitterY = isMole && !isRevealed ? Math.cos(this.tick * 1.85 + node.phase) * (this.coverTellAssist ? 0.8 : 0.35) : 0;
+        ctx.translate(jitterX, jitterY);
+
+        const pulse = 1 + Math.sin(node.phase * (isTrap ? 1.7 : 1.0)) * 0.06;
+        ctx.scale(pulse, pulse);
+
+        if (appearanceType === NODE_TYPES.TERMINAL) {
+          // BLUE DEAD DROP / SIGNAL TAP (or forged mole wearing terminal cover)
+          ctx.shadowColor = coverGlitch && this.coverTellAssist ? '#ff2a55' : '#00e5ff';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = 'rgba(4, 24, 44, 0.88)';
+          ctx.strokeStyle = coverGlitch && this.coverTellAssist ? '#fda4af' : '#00e5ff';
+          ctx.lineWidth = 2;
+          const r = node.radius;
+          ctx.beginPath();
+          ctx.roundRect(-r, -r, r * 2, r * 2, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#00e5ff';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(coverGlitch && this.coverTellAssist ? '!_' : '>_', 0, -2);
+          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillStyle = isTrap && this.coverTellAssist && flickerCycle < 24 ? '#fda4af' : '#bae6fd';
+          ctx.fillText(isTrap && this.coverTellAssist && flickerCycle < 24 ? 'CHK_ERR' : node.hexCode, 0, r * 0.56);
+        } else if (appearanceType === NODE_TYPES.VAULT) {
+          // PURPLE CIPHER BRIEFCASE (or forged mole wearing vault cover)
+          const r = node.radius * 1.06;
+          ctx.save();
+          ctx.rotate(this.tick * (isTrap ? -0.045 : 0.018));
+          ctx.shadowColor = coverGlitch && this.coverTellAssist ? '#ff2a55' : '#c084fc';
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = 'rgba(28, 9, 54, 0.9)';
+          ctx.strokeStyle = coverGlitch && this.coverTellAssist ? '#fda4af' : '#c084fc';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = coverGlitch && this.coverTellAssist ? '#fecdd3' : '#f3e8ff';
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(coverGlitch && this.coverTellAssist ? 'DRIFT' : 'LOCK', 0, 0);
+        } else {
+          // CRIMSON UNMASKED MOLE / HONEYPOT (revealed on contact / pre-strike)
+          const r = node.radius * 1.12;
+          ctx.shadowColor = '#ff2a55';
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = 'rgba(54, 6, 18, 0.95)';
+          ctx.strokeStyle = '#ff2a55';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffe4e6';
+          ctx.font = 'extrabold 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isMole ? 'MOLE' : 'VIRUS', 0, 1);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 5. UI CONTROLLER (HUD, overlays, pointer bindings, 60fps loop)
+    // =========================================================================
+    class UIController {
+      constructor() {
+        this.audio = new CyberAudio();
+        this.particles = new Particles();
+
+        this.bgCanvas = document.getElementById('bgCanvas');
+        this.gameCanvas = document.getElementById('gameCanvas');
+        this.arenaWrapper = document.getElementById('arenaWrapper');
+
+        this.engine = new Engine({
+          onStateChange: () => this.syncHUD(),
+          onRoundStart: () => this.handleRoundStart(),
+          onNodeUnmask: (node) => this.handleNodeUnmask(node),
+          onNodeHit: (node) => this.handleNodeHit(node),
+          onCashout: (mult, payout) => this.handleCashout(mult, payout),
+          onLockdown: (lost) => this.handleLockdown(lost),
+          onAlert: (msg, kind) => this.showInlineAlert(msg, kind),
+          onLog: (msg, tone) => this.appendLog(msg, tone)
+        });
+
+        this.renderer = new Renderer(this.bgCanvas, this.gameCanvas, this.engine, this.particles);
+
+        this.bindEvents();
+        this.handleResize();
+        this.syncHUD();
+        this.loop();
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.handleResize());
+
+        // Bet modifiers
+        document.getElementById('halfBetBtn').addEventListener('click', () => {
+          const input = document.getElementById('betInput');
+          input.value = Math.max(0.1, Number(input.value || 0) * 0.5).toFixed(2);
+        });
+        document.getElementById('doubleBetBtn').addEventListener('click', () => {
+          const input = document.getElementById('betInput');
+          const next = Math.min(this.engine.balance, Number(input.value || 0) * 2);
+          input.value = Math.max(0.1, next).toFixed(2);
+        });
+        document.getElementById('minBetBtn').addEventListener('click', () => {
+          document.getElementById('betInput').value = '1.00';
+        });
+        document.getElementById('maxBetBtn').addEventListener('click', () => {
+          document.getElementById('betInput').value = Math.max(0.1, this.engine.balance).toFixed(2);
+        });
+
+        // Play & Cashout
+        const startFromInput = () => {
+          this.audio.ensureContext();
+          this.hideInlineAlert();
+          const bet = Number(document.getElementById('betInput').value);
+          this.engine.startRound(bet);
+        };
+        document.getElementById('playBtn').addEventListener('click', startFromInput);
+        document.getElementById('overlayPlayBtn').addEventListener('click', startFromInput);
+        document.getElementById('againAfterCashoutBtn').addEventListener('click', startFromInput);
+        document.getElementById('retryAfterLossBtn').addEventListener('click', startFromInput);
+
+        document.getElementById('cashoutBtn').addEventListener('click', () => {
+          this.engine.cashout();
+        });
+
+        // Audio toggle & Demo reset
+        document.getElementById('audioToggleBtn').addEventListener('click', () => {
+          const next = !this.audio.enabled;
+          this.audio.setEnabled(next);
+          document.getElementById('audioOnIcon').classList.toggle('hidden', !next);
+          document.getElementById('audioOffIcon').classList.toggle('hidden', next);
+        });
+
+        document.getElementById('resetBalanceBtn').addEventListener('click', () => {
+          this.engine.resetDemoBalance();
+        });
+
+        // Visual-only Cover Tell Assist toggle (no RNG changes)
+        document.getElementById('coverAssistBtn').addEventListener('click', (e) => {
+          this.renderer.coverTellAssist = !this.renderer.coverTellAssist;
+          const assisted = this.renderer.coverTellAssist;
+          e.currentTarget.textContent = assisted ? 'Cover: TELL ASSIST' : 'Cover: HARDER COVER';
+          this.appendLog(
+            assisted ? 'Cover Tell Assist enabled (checksum glitches visible).' : 'Harder Cover active (minimal mole tells).',
+            'info'
+          );
+        });
+
+        const getCoords = (e) => {
+          const rect = this.gameCanvas.getBoundingClientRect();
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+          };
+        };
+
+        this.gameCanvas.addEventListener('pointerdown', (e) => {
+          this.audio.ensureContext();
+          const pt = getCoords(e);
+          this.engine.pointerStart(pt.x, pt.y);
+        });
+
+        this.gameCanvas.addEventListener('pointermove', (e) => {
+          const pt = getCoords(e);
+          this.engine.pointerMove(pt.x, pt.y);
+        });
+
+        const endPointer = () => this.engine.pointerEnd();
+        this.gameCanvas.addEventListener('pointerup', endPointer);
+        this.gameCanvas.addEventListener('pointercancel', endPointer);
+      }
+
+      handleResize() {
+        const rect = this.arenaWrapper.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(240, Math.floor(rect.height));
+        this.engine.setArenaSize(w, h);
+        this.renderer.resize(w, h);
+      }
+
+      handleRoundStart() {
+        this.particles.clear();
+        this.arenaWrapper.classList.remove('breach-distort', 'danger-vignette');
+        document.getElementById('idleOverlay').classList.add('hidden');
+        document.getElementById('cashoutOverlay').classList.add('hidden');
+        document.getElementById('lockdownOverlay').classList.add('hidden');
+      }
+
+      handleNodeUnmask(node) {
+        this.audio.playCoverFlicker();
+        this.particles.spawnRing(node.x, node.y, '#ff2a55', 74);
+        this.spawnToast('COVER BLOWN', '#ff2a55', node.x, node.y - 28);
+        this.appendLog(`Forged cover blown on ${node.hexCode}!`, 'red');
+      }
+
+      handleNodeHit(node) {
+        if (node.type === NODE_TYPES.TERMINAL) {
+          this.audio.playTerminalAccess(this.engine.systemsAccessed);
+          this.particles.spawnBurst(node.x, node.y, '#00e5ff', 18, 0.95);
+          this.particles.spawnRing(node.x, node.y, '#00e5ff', 68);
+          this.spawnToast('AUTHENTIC DROP', '#00e5ff', node.x, node.y - 26);
+          this.appendLog(`Dead drop ${node.hexCode} verified -> ${this.engine.multiplier.toFixed(2)}x`, 'cyan');
+        } else if (node.type === NODE_TYPES.VAULT) {
+          this.audio.playVaultDecrypt();
+          this.particles.spawnBurst(node.x, node.y, '#c084fc', 30, 1.35);
+          this.particles.spawnRing(node.x, node.y, '#c084fc', 96);
+          this.spawnToast('CIPHER DECRYPTED', '#c084fc', node.x, node.y - 30);
+          this.appendLog(`Cipher briefcase unlocked -> ${this.engine.multiplier.toFixed(2)}x`, 'purple');
+        } else {
+          this.audio.playLockdownAlarm();
+          this.particles.spawnBurst(node.x, node.y, '#ff2a55', 42, 1.7);
+          this.particles.spawnRing(node.x, node.y, '#ff2a55', 140);
+          this.arenaWrapper.classList.remove('breach-distort');
+          void this.arenaWrapper.offsetWidth;
+          this.arenaWrapper.classList.add('breach-distort');
+          this.arenaWrapper.classList.add('danger-vignette');
+        }
+      }
+
+      handleCashout(mult, payout) {
+        this.audio.playCashout();
+        document.getElementById('extractMult').textContent = `${mult.toFixed(2)}x`;
+        document.getElementById('extractPayout').textContent = `$${payout.toFixed(2)}`;
+        document.getElementById('cashoutOverlay').classList.remove('hidden');
+      }
+
+      handleLockdown(lost) {
+        document.getElementById('lostWagerText').textContent = `$${lost.toFixed(2)}`;
+        document.getElementById('lockdownOverlay').classList.remove('hidden');
+      }
+
+      spawnToast(text, color, x, y) {
+        const layer = document.getElementById('toastLayer');
+        const el = document.createElement('div');
+        el.className = 'toast-anim absolute font-mono font-extrabold text-xs sm:text-sm tracking-wider px-2.5 py-1 rounded bg-[#050b18]/90 border';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.transform = 'translate(-50%, -50%)';
+        el.style.color = color;
+        el.style.borderColor = color;
+        el.textContent = text;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      }
+
+      showInlineAlert(msg, kind = 'error') {
+        const box = document.getElementById('inlineAlert');
+        box.textContent = msg;
+        box.className = kind === 'error'
+          ? 'mt-3 rounded-lg px-3 py-2 text-xs font-mono border bg-rose-950/70 border-rose-500/50 text-rose-200'
+          : 'mt-3 rounded-lg px-3 py-2 text-xs font-mono border bg-cyan-950/70 border-cyan-500/50 text-cyan-200';
+      }
+
+      hideInlineAlert() {
+        document.getElementById('inlineAlert').classList.add('hidden');
+      }
+
+      appendLog(msg, tone = 'info') {
+        const container = document.getElementById('syslogContainer');
+        const row = document.createElement('div');
+        const colorMap = {
+          cyan: 'text-cyan-300',
+          purple: 'text-purple-300',
+          red: 'text-rose-400',
+          info: 'text-slate-400'
+        };
+        row.className = colorMap[tone] || 'text-slate-300';
+        const ts = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        row.textContent = `[${ts}] ${msg}`;
+        container.appendChild(row);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      syncHUD() {
+        const e = this.engine;
+        const payout = e.state === 'ACTIVE' ? e.wager * e.multiplier : 0;
+
+        document.getElementById('balanceDisplay').textContent = `$${e.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById('multiplierDisplay').textContent = `${e.multiplier.toFixed(2)}x`;
+        document.getElementById('payoutDisplay').textContent = `$${payout.toFixed(2)}`;
+        document.getElementById('wagerDisplay').textContent = `$${e.wager.toFixed(2)}`;
+        document.getElementById('systemsDisplay').textContent = String(e.systemsAccessed);
+        document.getElementById('layerDisplay').textContent = String(e.layer).padStart(2, '0');
+        document.getElementById('cashoutAmountLabel').textContent = e.state === 'ACTIVE' ? `$${payout.toFixed(2)}` : '$0.00';
+
+        const threatPct = Math.min(100, 14 + (e.layer - 1) * 14 + (e.multiplier - 1) * 12);
+        document.getElementById('threatBar').style.width = `${threatPct}%`;
+
+        const isActive = e.state === 'ACTIVE';
+        document.getElementById('playBtn').disabled = isActive;
+        document.getElementById('cashoutBtn').disabled = !isActive || e.systemsAccessed === 0;
+        document.getElementById('betInput').disabled = isActive;
+
+        const badge = document.getElementById('roundStatusBadge');
+        const stateText = document.getElementById('roundStateText');
+        if (isActive) {
+          badge.textContent = 'INFILTRATING';
+          badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+          stateText.textContent = 'ACTIVE BREACH';
+        } else if (e.state === 'CASHOUT') {
+          badge.textContent = 'EXTRACTED';
+          badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40';
+          stateText.textContent = 'EXTRACTED';
+        } else if (e.state === 'LOCKDOWN') {
+          badge.textContent = 'LOCKDOWN';
+          badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50';
+          stateText.textContent = 'LOCKDOWN';
+        } else {
+          badge.textContent = 'STANDBY';
+          badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-cyan-500/30';
+          stateText.textContent = 'READY';
+        }
+      }
+
+      loop() {
+        this.engine.update();
+        this.particles.update();
+        this.renderer.drawBackground();
+        this.renderer.drawForeground();
+        requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    // Boot application on DOM ready
+    window.addEventListener('DOMContentLoaded', () => {
+      new UIController();
+    });
+  </script>
+</body>
+</html>
